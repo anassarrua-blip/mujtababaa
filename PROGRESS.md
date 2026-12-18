@@ -34,23 +34,31 @@
   - HUD: Leben/Mana, Zauberleiste, Uhr, Score, Treffer-Vignette, Hinweis-Banner
   - Einstellungen: Qualitäts-Presets, Sichtweite, FOV, Sensitivität, Lautstärke (persistiert)
 
+- [x] **Etappe 2 — Magisches Kampfsystem** (`js/spells/spells.js`, `js/player/staff.js`)
+  - 4 Zauber: Feuerball, Frostsplitter, Arkanschuss, Heilung; Mana-Kosten, Cooldowns
+  - Partikel-Projektile mit Trail/Impact-Effekten, FPS-Zauberstab-Modell
+  - Combo-System (2 verschiedene Zauber kurz hintereinander → verstärkte Effekte)
+- [x] **Etappe 3 — Gegner-KI** (`js/enemies/enemies.js`)
+  - Kapuzen-Kultisten: Zustände Patrouille → Verfolgung → Angriff → Tod
+  - Schattenblitz-Magier (Fernkampf), HP-Balken, Spawner, Todes-Effekte
+- [x] **Etappe 4 — Dynamisches Wetter** (`js/world/weather.js`)
+  - Regen-/Sturm-Partikel, Blitz mit Donner, Fog-Reaktion, Wind-Audio
+
 ## In Arbeit
 
-- [ ] **Etappe 2 — Magisches Kampfsystem:** 4 Zauber (Feuerball, Frostsplitter, Arkanschuss,
-  Heilung), Mana-Kosten, Cooldowns, Partikel-Projektile, Combo-System (Feuer+Frost etc.)
+- [ ] **Etappe 5 — Visuelle Qualitätskontrolle:** Screenshots (headless Browser),
+  Performance-Tuning, visuelles Polish
 
 ## Nächste Schritte
 
-1. Etappe 2: Kampfsystem (`js/spells/`)
-2. Etappe 3: Gegner-KI (Kultisten mit Kapuzen: Patrouille → Verfolgung → Angriff → Tod)
-3. Etappe 4: Wetter (Regen-Partikel, Sturm-Fog, Blitz), Nacht-Gegner-Boost
-4. Etappe 5: Visuelle Qualitätskontrolle per Screenshots (Playwright/headless),
-   Performance-Tuning, Gizmo-Polish
-5. Etappe 6: GitHub Pages final prüfen
+1. Etappe 5: Screenshots aus mehreren Szenarien (Tag/Nacht, Wetter, Kampf) prüfen und
+   gefundene Schwächen beheben
+2. Performance-Check (Draw Calls, Instancing, Partikelbudget)
+3. Etappe 6: GitHub Pages final prüfen
 
 ## Bekannte Fehler
 
-- (noch keine bekannt — Kampfsystem steht noch aus)
+- (noch keine bekannt — visuelle Qualitätskontrolle steht aus)
 
 ## Entscheidungen / Notizen
 
