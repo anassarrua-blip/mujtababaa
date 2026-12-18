@@ -14,6 +14,7 @@ const canvas = document.getElementById('game-canvas');
 
 class Game {
   constructor() {
+    window.game = this;   // QA/Debug-Zugriff (Screenshots, Konsolen-Tests)
     this.settings = new Settings();
     this.audio = new AudioSystem();
     this.hud = new HUD();
@@ -153,6 +154,7 @@ class Game {
   startGame() {
     this.audio.init();
     this.audio.resume();
+    this.menu.hideAll();
     this.hud.show();
     this.state = 'playing';
     this.player.requestLock();

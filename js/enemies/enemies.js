@@ -377,6 +377,12 @@ export class EnemyManager {
 
   aliveCount() { return this.list.filter((e) => !e.dead).length; }
 
+  spawnAt(x, z, ranged = false) {
+    const enemy = new Enemy(this, x, z, ranged);
+    this.list.push(enemy);
+    return enemy;
+  }
+
   // ------ Schattenblitze der Kultisten ------
   spawnShadowBolt(origin, dir, damage) {
     const mesh = new THREE.Mesh(
