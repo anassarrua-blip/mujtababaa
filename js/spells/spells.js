@@ -233,13 +233,13 @@ export class SpellSystem {
     if (p.combo && this.onCombo) this.onCombo(p.combo.name);
   }
 
-  // Expansiver Glüh-Schock + Partikel
+  // Weicher expansiver Glüh-Schock (Sprite statt Kugel — keine harte Silhouette)
   _spawnBurst(pos, color, count, radius) {
-    const geo = new THREE.SphereGeometry(0.4, 16, 12);
-    const mat = new THREE.MeshBasicMaterial({
-      color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false,
+    const shockMat = new THREE.SpriteMaterial({
+      map: softSprite(), color, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false,
     });
-    const shock = new THREE.Mesh(geo, mat);
+    const shock = new THREE.Sprite(shockMat);
     shock.position.copy(pos);
     this.scene.add(shock);
 
@@ -279,14 +279,13 @@ export class SpellSystem {
 
       if (k >= 1) {
         this.scene.remove(e.shock, e.light, e.particles);
-        e.shock.geometry.dispose(); e.particles.geometry.dispose();
+        e.shock.material.dispose(); e.particles.geometry.dispose();
         this.effects.splice(i, 1);
         continue;
       }
 
-      const scale = 0.35 + k * Math.min(e.radius, 5.5);
-      e.shock.scale.setScalar(scale);
-      e.shock.material.opacity = 0.55 * (1 - k);
+      e.shock.scale.setScalar(0.8 + k * Math.min(e.radius, 5.5) * 2.4);
+      e.shock.material.opacity = 0.6 * (1 - k);
       e.light.intensity = 6 * (1 - k);
 
       const pos = e.particles.geometry.attributes.position;
