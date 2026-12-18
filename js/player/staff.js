@@ -7,43 +7,44 @@ export class Staff {
     this.group = new THREE.Group();
 
     const wood = new THREE.MeshStandardMaterial({ color: '#4a3423', flatShading: true, roughness: 0.9 });
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.9, 6), wood);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 0.78, 6), wood);
     shaft.rotation.x = Math.PI / 2;
     shaft.rotation.z = 0.06;
+    shaft.position.z = -0.22;
     this.group.add(shaft);
 
     // Verzierungsring
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.045, 0.011, 6, 12),
+      new THREE.TorusGeometry(0.042, 0.01, 6, 12),
       new THREE.MeshStandardMaterial({ color: '#c8a44e', metalness: 0.7, roughness: 0.35, flatShading: true })
     );
-    ring.position.set(0.015, 0.0, 0.34);
+    ring.position.set(0.014, 0.0, -0.4);
     this.group.add(ring);
 
     // Klauen um die Kugel
     const clawMat = new THREE.MeshStandardMaterial({ color: '#3a2a1c', flatShading: true, roughness: 0.8 });
     for (let i = 0; i < 3; i++) {
-      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.13, 5), clawMat);
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.12, 5), clawMat);
       const a = (i / 3) * Math.PI * 2;
-      claw.position.set(Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.5);
+      claw.position.set(Math.cos(a) * 0.05, Math.sin(a) * 0.05, -0.49);
       claw.rotation.x = Math.PI / 2;
       claw.rotation.z = -a + Math.PI;
       this.group.add(claw);
     }
 
     this.orb = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.05, 1),
+      new THREE.IcosahedronGeometry(0.048, 1),
       new THREE.MeshStandardMaterial({ color: '#ff9350', emissive: '#ff8030', emissiveIntensity: 2.2, flatShading: true })
     );
-    this.orb.position.set(0, 0, 0.52);
+    this.orb.position.set(0, 0, -0.55);
     this.group.add(this.orb);
 
     this.orbLight = new THREE.PointLight('#ff8030', 0.8, 4);
     this.orbLight.position.copy(this.orb.position);
     this.group.add(this.orbLight);
 
-    this.group.position.set(0.28, -0.26, -0.55);
-    this.group.rotation.set(-0.12, -0.18, 0.08);
+    this.group.position.set(0.3, -0.25, -0.6);
+    this.group.rotation.set(-0.1, -0.22, 0.1);
 
     this.basePos = this.group.position.clone();
     this.recoil = 0;

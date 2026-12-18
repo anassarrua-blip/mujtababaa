@@ -40,6 +40,7 @@ export class Weather {
 
     this.lightningTimer = 4 + Math.random() * 8;
     this.flash = 0;
+    this.darkness = 0;
 
     this.label = '';
     this.particleScale = 1;
@@ -98,6 +99,11 @@ export class Weather {
     const baseFar = this.viewDistance || 400;
     this.sky.fog.far = baseFar * (1 - this.intensity * 0.45);
     this.sky.fog.near = 60 * (1 - this.intensity * 0.6);
+
+    // Himmel & Licht abdunkeln (weich, auch beim Übergang zu Klar)
+    const darkTarget = this.state === 'storm' ? 1 : this.state === 'rain' ? 0.55 : 0;
+    this.darkness = lerp(this.darkness, darkTarget, Math.min(1, dt * 0.5));
+    this.sky.stormAmount = this.darkness;
 
     // Blitz im Sturm
     if (this.state === 'storm' && this.intensity > 0.5) {

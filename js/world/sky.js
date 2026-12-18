@@ -123,6 +123,11 @@ export class Sky {
     this.fog = new THREE.Fog('#a8c8e0', 60, 400);
     scene.fog = this.fog;
 
+    this.stormAmount = 0;           // 0..1, wird vom Wetter gesetzt
+    this._stormZenith = new THREE.Color('#46525e');
+    this._stormHorizon = new THREE.Color('#6b7580');
+    this._tmpColor = new THREE.Color();
+
     this._sunDir = new THREE.Vector3();
     this._moonDir = new THREE.Vector3();
     this.isNight = false;
@@ -162,8 +167,14 @@ export class Sky {
 
     this.hemi.intensity = lerp(0.28, 0.95, dayF);
 
+    // Sturm/Regen: Himmel abdunkeln
+    const storm = clamp(this.stormAmount, 0, 1);
+    this.uniforms.uZenithDay.value.copy(DAY_KEYS.zenithDay).lerp(this._stormZenith, storm * 0.6);
+    const dayHorizon = this._tmpColor.copy(DAY_KEYS.horizonDay).lerp(this._stormHorizon, storm * 0.6);
+    this.uniforms.uHorizonDay.value.copy(dayHorizon);
+
     // Fog folgt Horizontfarbe
-    const horizonCol = new THREE.Color().copy(DAY_KEYS.horizonNight).lerp(DAY_KEYS.horizonDay, dayF);
+    const horizonCol = new THREE.Color().copy(DAY_KEYS.horizonNight).lerp(dayHorizon, dayF);
     const duskMix = Math.max(0, 1 - Math.abs(sunElev) * 5);
     horizonCol.lerp(new THREE.Color('#c86a50'), duskMix * 0.45);
     this.fog.color.copy(horizonCol);
@@ -171,6 +182,10 @@ export class Sky {
     this.fog.far = 400;
 
     this.isNight = dayF < 0.35;
+
+    // Sturm dämpft Sonnen- und Ambientlicht
+    this.sunLight.intensity *= 1 - storm * 0.55;
+    this.hemi.intensity *= 1 - storm * 0.3;
 
     // Sonne/Mond folgen dem Spieler, damit Schatten erhalten bleiben
     const sd = this._sunDir.clone().multiplyScalar(180);

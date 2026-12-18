@@ -44,7 +44,7 @@ export class Decor {
     const trunkMat = new THREE.MeshStandardMaterial({ color: '#6b4a32', flatShading: true, roughness: 1 });
 
     const canopyGeo = new THREE.IcosahedronGeometry(1.6, 0);
-    const canopyMat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9, vertexColors: true });
+    const canopyMat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9 });
 
     const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, COUNT);
     const canopies = new THREE.InstancedMesh(canopyGeo, canopyMat, COUNT * 2);

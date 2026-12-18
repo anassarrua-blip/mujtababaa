@@ -48,7 +48,7 @@ export class Player {
   }
 
   spawn() {
-    const a = Math.PI * 0.9;
+    const a = this._findClearSpawnAngle();
     this.position.set(Math.cos(a) * 26, 0, Math.sin(a) * 26);
     this.position.y = this.world.terrainHeight(this.position.x, this.position.z) + this.eyeHeight;
     this.velocity.set(0, 0, 0);
@@ -57,6 +57,29 @@ export class Player {
     this.dead = false;
     this.yaw = a + Math.PI;  // Blick Richtung Dorfzentrum
     this.pitch = -0.05;
+  }
+
+  // Spawnwinkel suchen: Punkt frei UND freie Sichtlinie Richtung Dorfzentrum
+  _findClearSpawnAngle() {
+    const providers = this.world.decor.collisionProviders;
+    const R = 26;
+    const blocked = (x, z, pad) => providers.some((c) => {
+      const dx = x - c.x, dz = z - c.z;
+      return dx * dx + dz * dz < (c.radius + pad) ** 2;
+    });
+    const viewBlocked = (a) => {
+      for (let d = 3; d <= 14; d += 1) {
+        const x = Math.cos(a) * (R - d), z = Math.sin(a) * (R - d);
+        if (blocked(x, z, 1.2)) return true;
+      }
+      return false;
+    };
+    for (let i = 0; i < 48; i++) {
+      const a = Math.PI * 0.9 + i * 0.13;
+      const x = Math.cos(a) * R, z = Math.sin(a) * R;
+      if (!blocked(x, z, 1.6) && !viewBlocked(a)) return a;
+    }
+    return Math.PI * 0.9;
   }
 
   _bindEvents() {
