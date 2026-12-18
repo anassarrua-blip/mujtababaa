@@ -282,7 +282,7 @@ export class Decor {
     }
   }
 
-  update(dt, dayFactor) {
+  update(dt, dayFactor, stormAmount = 0) {
     for (const cloud of this.clouds) {
       cloud.position.x += cloud.userData.speed * dt;
       if (cloud.position.x > 340) cloud.position.x = -340;
@@ -293,7 +293,9 @@ export class Decor {
     for (const l of this.lanternLights) l.intensity = glow * 2.4;
     if (this.windowMat) this.windowMat.emissiveIntensity = glow * 1.6;
 
-    // Wolken nachts abdunkeln
-    this.cloudMat.emissiveIntensity = 0.12 + 0.4 * dayFactor;
+    // Wolken nachts und bei Sturm abdunkeln
+    const storm = Math.min(1, Math.max(0, stormAmount));
+    this.cloudMat.emissiveIntensity = (0.12 + 0.4 * dayFactor) * (1 - storm * 0.65);
+    this.cloudMat.color.setScalar(1 - storm * 0.45);
   }
 }

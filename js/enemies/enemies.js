@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { makeRng, clamp, lerp } from '../utils/noise.js';
+import { softSprite } from '../utils/softSprite.js';
 
 // Kapuzen-Kultisten mit eigener KI: Patrouille → Verfolgung → Angriff (Nahkampf
 // oder Schattenblitz) → Tod. Prozedurale Modelle mit Kapuze statt Gesicht.
@@ -432,7 +433,8 @@ export class EnemyManager {
     }
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const mat = new THREE.PointsMaterial({
-      color, size, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false,
+      color, size: size * 1.3, map: softSprite(), transparent: true, opacity: 1,
+      blending: THREE.AdditiveBlending, depthWrite: false,
     });
     const points = new THREE.Points(geo, mat);
     points.frustumCulled = false;

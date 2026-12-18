@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep } from '../utils/noise.js';
+import { softSprite } from '../utils/softSprite.js';
 
 // Dynamisches Wetter: Klar → Regen → Sturm mit Blitz-Einschlägen.
 // Regenpartikel folgen dem Spieler; Fog und Wind reagieren auf das Wetter.
@@ -30,7 +31,7 @@ export class Weather {
     }
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     this.rainMat = new THREE.PointsMaterial({
-      color: '#9ab8d8', size: 0.09, transparent: true, opacity: 0,
+      color: '#9ab8d8', size: 0.13, map: softSprite(), transparent: true, opacity: 0,
       depthWrite: false, fog: true,
     });
     this.rain = new THREE.Points(geo, this.rainMat);

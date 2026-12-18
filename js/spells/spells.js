@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp } from '../utils/noise.js';
+import { softSprite } from '../utils/softSprite.js';
 
 // Magisches Kampfsystem: 4 Zauber, Projektile mit Partikel-Spuren, Explosions-
 // Effekte und ein Combo-System (zwei verschiedene Zauber kurz hintereinander).
@@ -153,8 +154,8 @@ export class SpellSystem {
     const positions = new Float32Array(trailCount * 3);
     trailGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const trailMat = new THREE.PointsMaterial({
-      color, size: spell.id === 'arcane' ? 0.08 : 0.16, transparent: true,
-      opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false,
+      color, size: spell.id === 'arcane' ? 0.1 : 0.18, map: softSprite(),
+      transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false,
     });
     const trail = new THREE.Points(trailGeo, trailMat);
     trail.frustumCulled = false;
@@ -242,7 +243,7 @@ export class SpellSystem {
     shock.position.copy(pos);
     this.scene.add(shock);
 
-    const light = new THREE.PointLight(color, 8, radius * 4, 2);
+    const light = new THREE.PointLight(color, 6, radius * 2.8, 2);
     light.position.copy(pos);
     this.scene.add(light);
 
@@ -260,7 +261,7 @@ export class SpellSystem {
     }
     pgeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const pmat = new THREE.PointsMaterial({
-      color, size: 0.22, transparent: true, opacity: 1,
+      color, size: 0.26, map: softSprite(), transparent: true, opacity: 1,
       blending: THREE.AdditiveBlending, depthWrite: false,
     });
     const particles = new THREE.Points(pgeo, pmat);
@@ -286,7 +287,7 @@ export class SpellSystem {
       const scale = 0.35 + k * Math.min(e.radius, 5.5);
       e.shock.scale.setScalar(scale);
       e.shock.material.opacity = 0.55 * (1 - k);
-      e.light.intensity = 8 * (1 - k);
+      e.light.intensity = 6 * (1 - k);
 
       const pos = e.particles.geometry.attributes.position;
       for (let j = 0; j < e.vels.length; j++) {

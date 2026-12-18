@@ -52,7 +52,7 @@ export class World {
   update(dt, elapsed, cameraPos) {
     this.sky.update(dt, cameraPos, this.shadowDistance || 80);
     this.sky.mesh.position.copy(cameraPos);
-    this.decor.update(dt, this.sky.dayFactor);
+    this.decor.update(dt, this.sky.dayFactor, this.sky.stormAmount);
     this.terrain.animateWater(elapsed);
   }
 
