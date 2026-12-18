@@ -7,6 +7,7 @@ import { AudioSystem } from './audio/audio.js';
 import { Menu } from './ui/menu.js';
 import { SpellSystem } from './spells/spells.js';
 import { Staff } from './player/staff.js';
+import { EnemyManager } from './enemies/enemies.js';
 
 const canvas = document.getElementById('game-canvas');
 
@@ -86,6 +87,13 @@ class Game {
     this.spells.onCombo = (name) => {
       this.hud.showCombo(name);
       this.audio.combo();
+    };
+
+    this.enemies = new EnemyManager(this.scene, this.world, this.player, this.camera, this.audio, this.hud);
+    this.spells.enemyProvider = () => this.enemies.list;
+    this.enemies.onEnemyKilled = () => {
+      this.addScore(1);
+      this.player.heal(5);
     };
   }
 
@@ -185,6 +193,8 @@ class Game {
     if (active) {
       this.player.update(dt);
       this.spells.update(dt);
+      this.enemies.setNight(this.world.isNight());
+      this.enemies.update(dt);
       this._footsteps(dt);
     }
 
