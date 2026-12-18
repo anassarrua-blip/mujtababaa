@@ -169,8 +169,8 @@ export class Sky {
 
     // Sturm/Regen: Himmel abdunkeln
     const storm = clamp(this.stormAmount, 0, 1);
-    this.uniforms.uZenithDay.value.copy(DAY_KEYS.zenithDay).lerp(this._stormZenith, storm * 0.6);
-    const dayHorizon = this._tmpColor.copy(DAY_KEYS.horizonDay).lerp(this._stormHorizon, storm * 0.6);
+    this.uniforms.uZenithDay.value.copy(DAY_KEYS.zenithDay).lerp(this._stormZenith, storm * 0.8);
+    const dayHorizon = this._tmpColor.copy(DAY_KEYS.horizonDay).lerp(this._stormHorizon, storm * 0.8);
     this.uniforms.uHorizonDay.value.copy(dayHorizon);
 
     // Fog folgt Horizontfarbe

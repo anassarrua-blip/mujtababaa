@@ -259,8 +259,10 @@ export class Decor {
     const COUNT = 16;
     const mat = new THREE.MeshStandardMaterial({
       color: '#ffffff', flatShading: true, roughness: 1,
+      emissive: '#9aa4b8', emissiveIntensity: 0.5,
       transparent: true, opacity: 0.85, fog: false,
     });
+    this.cloudMat = mat;
     for (let i = 0; i < COUNT; i++) {
       const cloud = new THREE.Group();
       const blobs = 3 + Math.floor(this.rng() * 3);
@@ -290,5 +292,8 @@ export class Decor {
     const glow = Math.pow(1 - dayFactor, 1.5);
     for (const l of this.lanternLights) l.intensity = glow * 2.4;
     if (this.windowMat) this.windowMat.emissiveIntensity = glow * 1.6;
+
+    // Wolken nachts abdunkeln
+    this.cloudMat.emissiveIntensity = 0.12 + 0.4 * dayFactor;
   }
 }

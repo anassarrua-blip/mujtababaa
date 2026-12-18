@@ -136,7 +136,7 @@ export class SpellSystem {
 
   _spawnProjectile(spell, origin, dir, combo) {
     const dmg = spell.damage * (combo ? combo.dmgMul : 1);
-    const aoe = spell.aoe * (combo ? combo.aoeMul : 1);
+    const aoe = Math.min(spell.aoe * (combo ? combo.aoeMul : 1), 8);
     const color = combo ? combo.color : spell.color;
     const lightColor = combo ? combo.color : spell.light;
 
@@ -283,9 +283,9 @@ export class SpellSystem {
         continue;
       }
 
-      const scale = 0.4 + k * e.radius * 1.6;
+      const scale = 0.35 + k * Math.min(e.radius, 5.5);
       e.shock.scale.setScalar(scale);
-      e.shock.material.opacity = 0.85 * (1 - k);
+      e.shock.material.opacity = 0.55 * (1 - k);
       e.light.intensity = 8 * (1 - k);
 
       const pos = e.particles.geometry.attributes.position;
