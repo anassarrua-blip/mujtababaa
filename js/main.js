@@ -5,6 +5,8 @@ import { Player } from './player/player.js';
 import { HUD } from './ui/hud.js';
 import { AudioSystem } from './audio/audio.js';
 import { Menu } from './ui/menu.js';
+import { SpellSystem } from './spells/spells.js';
+import { Staff } from './player/staff.js';
 
 const canvas = document.getElementById('game-canvas');
 
@@ -53,6 +55,8 @@ class Game {
 
     this.world = new World(this.scene, this.settings);
 
+    this.scene.add(this.camera);   // damit Kinder der Kamera (Zauberstab) gerendert werden
+
     this.player = new Player(this.camera, this.world, canvas);
     this.player.onLockChange = (locked) => {
       if (!locked && this.state === 'playing') this.pause();
@@ -73,6 +77,16 @@ class Game {
     };
 
     this._stepTimer = 0;
+
+    this.spells = new SpellSystem(this.scene, this.player, this.world, this.audio, this.hud);
+    this.spells.staff = new Staff(this.camera);
+    const first = this.spells.current;
+    this.spells.staff.setColor('#ff9350', '#ff6a20');
+    this.hud.selectSpell(first);
+    this.spells.onCombo = (name) => {
+      this.hud.showCombo(name);
+      this.audio.combo();
+    };
   }
 
   _initMenu() {
@@ -170,6 +184,7 @@ class Game {
     const active = this.state === 'playing';
     if (active) {
       this.player.update(dt);
+      this.spells.update(dt);
       this._footsteps(dt);
     }
 
