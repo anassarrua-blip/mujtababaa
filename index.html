@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aetherfall — Ein Fantasy-Abenteuer</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="crosshair">
+      <span class="ch-dot"></span>
+      <span class="ch-ring"></span>
+    </div>
+
+    <div id="vitals">
+      <div class="bar health"><div class="bar-fill" id="health-fill"></div><span id="health-text">100</span></div>
+      <div class="bar mana"><div class="bar-fill" id="mana-fill"></div><span id="mana-text">100</span></div>
+    </div>
+
+    <div id="spellbar">
+      <div class="spell-slot selected" data-slot="0"><span class="key">1</span><span class="glyph glyph-fire">✦</span><div class="cd-overlay"></div></div>
+      <div class="spell-slot" data-slot="1"><span class="key">2</span><span class="glyph glyph-frost">❄</span><div class="cd-overlay"></div></div>
+      <div class="spell-slot" data-slot="2"><span class="key">3</span><span class="glyph glyph-arcane">✷</span><div class="cd-overlay"></div></div>
+      <div class="spell-slot" data-slot="3"><span class="key">4</span><span class="glyph glyph-heal">✚</span><div class="cd-overlay"></div></div>
+    </div>
+
+    <div id="combo-banner" class="hidden"></div>
+    <div id="damage-vignette"></div>
+    <div id="clock"><span id="clock-icon">☀</span><span id="clock-time">08:00</span><span id="clock-weather"></span></div>
+    <div id="score"><span id="score-value">0</span> <small>Besiegte</small></div>
+    <div id="hint" class="hidden"></div>
+  </div>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="pause-menu" class="overlay hidden">
+    <div class="panel">
+      <h2>Pause</h2>
+      <button class="btn" id="btn-resume">Fortsetzen</button>
+      <button class="btn" id="btn-pause-settings">Einstellungen</button>
+      <button class="btn" id="btn-quit">Hauptmenü</button>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS (shared by menu + pause) ============ -->
+  <div id="settings-panel" class="overlay hidden">
+    <div class="panel">
+      <h2>Einstellungen</h2>
+      <label class="setting-row">Grafikqualität
+        <select id="set-quality">
+          <option value="low">Niedrig</option>
+          <option value="medium">Mittel</option>
+          <option value="high" selected>Hoch</option>
+          <option value="ultra">Ultra</option>
+        </select>
+      </label>
+      <label class="setting-row">Sichtweite <span id="val-distance">400</span> m
+        <input type="range" id="set-distance" min="150" max="700" step="25" value="400">
+      </label>
+      <label class="setting-row">Sichtfeld (FOV) <span id="val-fov">75</span>°
+        <input type="range" id="set-fov" min="60" max="100" step="1" value="75">
+      </label>
+      <label class="setting-row">Mausempfindlichkeit <span id="val-sens">1.0</span>
+        <input type="range" id="set-sens" min="0.2" max="3" step="0.1" value="1.0">
+      </label>
+      <label class="setting-row">Gesamtlautstärke <span id="val-vol">80</span>%
+        <input type="range" id="set-vol" min="0" max="100" step="5" value="80">
+      </label>
+      <button class="btn" id="btn-settings-back">Zurück</button>
+    </div>
+  </div>
+
+  <!-- ============ CONTROLS HELP ============ -->
+  <div id="controls-panel" class="overlay hidden">
+    <div class="panel">
+      <h2>Steuerung</h2>
+      <table class="controls-table">
+        <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Bewegen</td></tr>
+        <tr><td><kbd>Shift</kbd></td><td>Sprinten</td></tr>
+        <tr><td><kbd>Leertaste</kbd></td><td>Springen</td></tr>
+        <tr><td><kbd>Maus</kbd></td><td>Umsehen</td></tr>
+        <tr><td><kbd>Linksklick</kbd></td><td>Ausgewählten Zauber wirken</td></tr>
+        <tr><td><kbd>Rechtsklick</kbd></td><td>Zweiter Zauber (Combo!)</td></tr>
+        <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>Zauber wählen</td></tr>
+        <tr><td><kbd>Mausrad</kbd></td><td>Zauber wechseln</td></tr>
+        <tr><td><kbd>E</kbd></td><td>Interagieren</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Pause</td></tr>
+      </table>
+      <h3>Combo-System</h3>
+      <p class="combo-hint">Wirke zwei verschiedene Zauber kurz hintereinander für gewaltige Combo-Effekte:<br>
+      🔥 + ❄ = <b>Dampfdruckwelle</b> · ❄ + 🔥 = <b>Zersplittern</b> · ✷ + 🔥 = <b>Plasma-Explosion</b> · ✚ + beliebig = <b>Verstärkter Zauber</b></p>
+      <button class="btn" id="btn-controls-back">Zurück</button>
+    </div>
+  </div>
+
+  <!-- ============ LOADING ============ -->
+  <div id="loading" class="overlay">
+    <div class="panel loading-panel">
+      <h1 class="game-title small">Aetherfall</h1>
+      <p id="loading-status">Welt wird erschaffen…</p>
+      <div class="progress-track"><div id="loading-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN MENU ============ -->
+  <div id="main-menu" class="overlay hidden">
+    <div class="menu-inner">
+      <h1 class="game-title">Aetherfall</h1>
+      <p class="tagline">Ein stilisiertes Fantasy-Abenteuer</p>
+      <nav class="menu-buttons">
+        <button class="btn btn-primary" id="btn-play">Spiel starten</button>
+        <button class="btn" id="btn-controls">Steuerung</button>
+        <button class="btn" id="btn-settings">Einstellungen</button>
+      </nav>
+      <p class="menu-footer">Klicken zum Start · Maus wird zur Steuerung übernommen (ESC zum Verlassen)</p>
+    </div>
+  </div>
+
+  <!-- ============ DEATH SCREEN ============ -->
+  <div id="death-screen" class="overlay hidden">
+    <div class="panel">
+      <h2>Du bist gefallen</h2>
+      <p id="death-stats"></p>
+      <button class="btn btn-primary" id="btn-respawn">Wiederbeleben</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
