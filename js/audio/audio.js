@@ -207,6 +207,12 @@ export class AudioSystem {
     this._blip({ freq: 160, freqEnd: 70, type: 'sawtooth', dur: 0.3, vol: 0.25, filterFreq: 500 });
   }
 
+  thunder() {
+    this._noiseBurst({ dur: 2.2, vol: 0.32, filterFreq: 260, sweepTo: 60 });
+    this._noiseBurst({ dur: 0.5, vol: 0.2, filterFreq: 900, sweepTo: 200, delay: 0.05 });
+    this._blip({ freq: 55, freqEnd: 28, type: 'sine', dur: 1.8, vol: 0.3, delay: 0.1 });
+  }
+
   footstep(sprint) {
     this._noiseBurst({ dur: 0.09, vol: sprint ? 0.1 : 0.06, filterFreq: 300 });
   }

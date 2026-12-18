@@ -8,6 +8,7 @@ import { Menu } from './ui/menu.js';
 import { SpellSystem } from './spells/spells.js';
 import { Staff } from './player/staff.js';
 import { EnemyManager } from './enemies/enemies.js';
+import { Weather } from './world/weather.js';
 
 const canvas = document.getElementById('game-canvas');
 
@@ -95,6 +96,14 @@ class Game {
       this.addScore(1);
       this.player.heal(5);
     };
+
+    this.weather = new Weather(this.scene, this.world.sky, this.audio);
+    this.weather.setParticleScale(this.settings.preset().particles);
+    this.weather.viewDistance = this.settings.get('viewDistance');
+    this.settings.onChange((key, value) => {
+      if (key === 'quality') this.weather.setParticleScale(this.settings.preset().particles);
+      if (key === 'viewDistance') this.weather.viewDistance = value;
+    });
   }
 
   _initMenu() {
@@ -200,10 +209,17 @@ class Game {
 
     this.world.update(dt, this.elapsed, this.camera.position);
 
+    const weatherLabel = this.weather.update(dt, this.camera.position, this.elapsed);
+
+    // Blitz-Aufhellung
+    const flash = this.weather.flashAmount;
+    this.renderer.toneMappingExposure = 1.05 + flash * 1.4;
+    this.world.sky.hemi.intensity += flash * 2.5;
+
     // HUD
     if (this.state !== 'loading') {
       this.hud.updateVitals(this.player.health, this.player.maxHealth, this.player.mana, this.player.maxMana);
-      this.hud.updateClock(this.world.clockLabel(), this.world.isNight());
+      this.hud.updateClock(this.world.clockLabel(), this.world.isNight(), weatherLabel);
     }
 
     // Audio-Umgebung
