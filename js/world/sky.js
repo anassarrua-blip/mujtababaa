@@ -127,9 +127,16 @@ export class Sky {
     this._stormZenith = new THREE.Color('#46525e');
     this._stormHorizon = new THREE.Color('#6b7580');
     this._tmpColor = new THREE.Color();
+    this._warmSun = new THREE.Color('#ff9c50');
+    this._whiteSun = new THREE.Color('#fff2d8');
+    this._duskColor = new THREE.Color('#e8926a');
+    this._duskFog = new THREE.Color('#c86a50');
+    this._horizonCol = new THREE.Color();
 
     this._sunDir = new THREE.Vector3();
     this._moonDir = new THREE.Vector3();
+    this._sunOffset = new THREE.Vector3();
+    this._moonOffset = new THREE.Vector3();
     this.isNight = false;
   }
 
@@ -155,9 +162,7 @@ export class Sky {
     this.uniforms.uDayFactor.value = dayF;
 
     // Sonnenfarbe: warm am Horizont
-    const warm = new THREE.Color('#ff9c50');
-    const white = new THREE.Color('#fff2d8');
-    this.uniforms.uSunColor.value.copy(warm).lerp(white, smoothstep(0.0, 0.35, sunElev));
+    this.uniforms.uSunColor.value.copy(this._warmSun).lerp(this._whiteSun, smoothstep(0.0, 0.35, sunElev));
 
     // Sonnenschein-Intensität
     const sunUp = clamp(sunElev * 4.0, 0, 1);
@@ -174,14 +179,13 @@ export class Sky {
 
     // Dämmerung: Horizont warm einfärben (breitere warme Zone)
     const duskMix = Math.max(0, 1 - Math.abs(sunElev) * 2.4);
-    const dusk = new THREE.Color('#e8926a');
-    this.uniforms.uHorizonDay.value.copy(dayHorizon).lerp(dusk, duskMix * 0.55);
+    this.uniforms.uHorizonDay.value.copy(dayHorizon).lerp(this._duskColor, duskMix * 0.55);
 
     // Fog folgt Horizontfarbe (inkl. Dämmer-Warmton)
-    const horizonCol = new THREE.Color().copy(DAY_KEYS.horizonNight)
+    this._horizonCol.copy(DAY_KEYS.horizonNight)
       .lerp(this.uniforms.uHorizonDay.value, dayF);
-    horizonCol.lerp(new THREE.Color('#c86a50'), duskMix * 0.4);
-    this.fog.color.copy(horizonCol);
+    this._horizonCol.lerp(this._duskFog, duskMix * 0.4);
+    this.fog.color.copy(this._horizonCol);
     this.fog.near = 60;
     this.fog.far = 400;
 
@@ -192,11 +196,11 @@ export class Sky {
     this.hemi.intensity *= 1 - storm * 0.3;
 
     // Sonne/Mond folgen dem Spieler, damit Schatten erhalten bleiben
-    const sd = this._sunDir.clone().multiplyScalar(180);
-    this.sunLight.position.copy(cameraPos).add(sd);
+    this._sunOffset.copy(this._sunDir).multiplyScalar(180);
+    this.sunLight.position.copy(cameraPos).add(this._sunOffset);
     this.sunLight.target.position.copy(cameraPos);
-    const md = this._moonDir.clone().multiplyScalar(180);
-    this.moonLight.position.copy(cameraPos).add(md);
+    this._moonOffset.copy(this._moonDir).multiplyScalar(180);
+    this.moonLight.position.copy(cameraPos).add(this._moonOffset);
     this.moonLight.target.position.copy(cameraPos);
 
     this.shadowExtent = shadowDistance;

@@ -112,6 +112,10 @@ export class Terrain {
     const geo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, 48, 48);
     geo.rotateX(-Math.PI / 2);
 
+    this.waterUniforms = {
+      uTime: { value: 0 },
+    };
+
     this.waterMat = new THREE.MeshStandardMaterial({
       color: '#2a6a8a',
       transparent: true,
@@ -121,6 +125,20 @@ export class Terrain {
       flatShading: true,
     });
 
+    this.waterMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = this.waterUniforms.uTime;
+      shader.vertexShader = `
+        uniform float uTime;
+      ` + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float wave = sin(position.x * 0.08 + uTime * 1.1) * 0.22
+                   + cos(position.z * 0.06 + uTime * 0.8) * 0.22;
+        transformed.y += wave;`
+      );
+    };
+
     this.water = new THREE.Mesh(geo, this.waterMat);
     this.water.position.y = WATER_LEVEL;
     this.water.name = 'water';
@@ -128,11 +146,6 @@ export class Terrain {
   }
 
   animateWater(t) {
-    const pos = this.water.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i);
-      pos.setY(i, Math.sin(x * 0.08 + t * 1.1) * 0.22 + Math.cos(z * 0.06 + t * 0.8) * 0.22);
-    }
-    pos.needsUpdate = true;
+    this.waterUniforms.uTime.value = t;
   }
 }

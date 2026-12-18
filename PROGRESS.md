@@ -48,6 +48,8 @@
 
 - [ ] **Etappe 5 — Visuelle Qualitätskontrolle:** Screenshots (headless Browser),
   Performance-Tuning, visuelles Polish
+  - Wasserwellen werden im Vertex-Shader animiert; Himmel-Farben und Lichtvektoren
+    werden wiederverwendet, um CPU- und GC-Overhead zu reduzieren.
 
 ## Nächste Schritte
 
