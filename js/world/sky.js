@@ -172,14 +172,14 @@ export class Sky {
     this.uniforms.uZenithDay.value.copy(DAY_KEYS.zenithDay).lerp(this._stormZenith, storm * 0.8);
     const dayHorizon = this._tmpColor.copy(DAY_KEYS.horizonDay).lerp(this._stormHorizon, storm * 0.8);
 
-    // Dämmerung: Horizont und Fog warm einfärben (breitere warme Zone)
+    // Dämmerung: Horizont warm einfärben (breitere warme Zone)
     const duskMix = Math.max(0, 1 - Math.abs(sunElev) * 2.4);
     const dusk = new THREE.Color('#e8926a');
     this.uniforms.uHorizonDay.value.copy(dayHorizon).lerp(dusk, duskMix * 0.55);
-    horizonCol = this.uniforms.uHorizonDay.value;
 
-    // Fog folgt Horizontfarbe
-    let horizonCol = new THREE.Color().copy(DAY_KEYS.horizonNight).lerp(this.uniforms.uHorizonDay.value, dayF);
+    // Fog folgt Horizontfarbe (inkl. Dämmer-Warmton)
+    const horizonCol = new THREE.Color().copy(DAY_KEYS.horizonNight)
+      .lerp(this.uniforms.uHorizonDay.value, dayF);
     horizonCol.lerp(new THREE.Color('#c86a50'), duskMix * 0.4);
     this.fog.color.copy(horizonCol);
     this.fog.near = 60;
